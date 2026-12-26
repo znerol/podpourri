@@ -40,17 +40,20 @@ podpourri_build() {
 
     BUILDCONTEXT="$(git config --file "${REPOCONFIG}" --get "podpourri-image.${CONFIG_NAME}.context" || echo)"
     CONTAINERFILE="$(git config --file "${REPOCONFIG}" --get "podpourri-image.${CONFIG_NAME}.containerfile" || echo)"
+    TARGETSTAGE="$(git config --file "${REPOCONFIG}" --get "podpourri-image.${CONFIG_NAME}.target" || echo)"
 
     FULLBUILDCONTEXT="$(podpourri_check_path "${CONTEXT}" "${BUILDCONTEXT}")"
     if [ -n "${CONTAINERFILE}" ]; then
         FULLCONTAINERFILE="$(podpourri_check_path "${CONTEXT}" "${CONTAINERFILE}")"
         command podman image build \
+            --target="${TARGETSTAGE}" \
             -t "${IMAGE_TAG}" \
             -f "${FULLCONTAINERFILE}" \
             "${FULLBUILDCONTEXT}"
         echo "Podpourri: Built ${IMAGE_TAG} using ${FULLCONTAINERFILE} in ${FULLBUILDCONTEXT}" >&2
     else
         command podman image build \
+            --target="${TARGETSTAGE}" \
             -t "${IMAGE_TAG}" \
             "${FULLBUILDCONTEXT}"
         echo "Podpourri: Built ${IMAGE_TAG} in ${FULLBUILDCONTEXT}" >&2
