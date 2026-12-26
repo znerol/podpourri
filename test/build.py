@@ -60,6 +60,25 @@ class BuildPodmanTestCase(unittest.TestCase):
 
         self.assertEqual(output, '\n'.join(expect_lines).encode())
 
+    def testCallsPodmanBuildWithTargetStage(self):
+        with open(os.path.join(self.repodir, ".podpourri.conf"), "w") as fp:
+            print("\n".join([
+                "[podpourri]",
+                "    image = my-container-image",
+                "",
+                '[podpourri-image "my-container-image"]',
+                "    stage = debug",
+            ]), file=fp)
+
+        output = self._repo_cmd(
+            'podpourri-build', self.repodir, 'jobtag-xyz')
+
+        expect_lines = [
+            f'PODMAN build called with args: --target=debug -t my-container-image:latest {self.repodir}',
+            'PODMAN tag called with args: my-container-image:latest my-container-image:jobtag-xyz',
+            ''
+        ]
+
     def testCallsPodmanBuildAndPodmanPush(self):
         with open(os.path.join(self.repodir, ".podpourri.conf"), "w") as fp:
             print("\n".join([
