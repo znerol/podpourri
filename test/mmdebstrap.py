@@ -125,7 +125,7 @@ class BuildMmdebstrapTestCase(unittest.TestCase):
 
         epoch="1234567890"
         # correct shasum for given epoch
-        shasum="cc5a5c9120523086453f7715bf501c1570b5d9d9215c0595e519a950487d6f96"
+        shasum="c7b803d4fb1ff18b18ec38dfc6b8ace4b1c6522c8df0c650f12f6e6ec14840be"
 
         output = self._repo_cmd('podpourri-build', self.repodir, 'jobtag-xyz',
                               env=dict(
