@@ -53,12 +53,31 @@ class BuildPodmanTestCase(unittest.TestCase):
             'podpourri-build', self.repodir, 'jobtag-xyz')
 
         expect_lines = [
-            f'PODMAN build called with args: -t my-container-image:latest {self.repodir}',
+            f'PODMAN build called with args: --target= -t my-container-image:latest {self.repodir}',
             'PODMAN tag called with args: my-container-image:latest my-container-image:jobtag-xyz',
             ''
         ]
 
         self.assertEqual(output, '\n'.join(expect_lines).encode())
+
+    def testCallsPodmanBuildWithTargetStage(self):
+        with open(os.path.join(self.repodir, ".podpourri.conf"), "w") as fp:
+            print("\n".join([
+                "[podpourri]",
+                "    image = my-container-image",
+                "",
+                '[podpourri-image "my-container-image"]',
+                "    stage = debug",
+            ]), file=fp)
+
+        output = self._repo_cmd(
+            'podpourri-build', self.repodir, 'jobtag-xyz')
+
+        expect_lines = [
+            f'PODMAN build called with args: --target=debug -t my-container-image:latest {self.repodir}',
+            'PODMAN tag called with args: my-container-image:latest my-container-image:jobtag-xyz',
+            ''
+        ]
 
     def testCallsPodmanBuildAndPodmanPush(self):
         with open(os.path.join(self.repodir, ".podpourri.conf"), "w") as fp:
@@ -72,7 +91,7 @@ class BuildPodmanTestCase(unittest.TestCase):
             'podpourri-build', self.repodir, 'jobtag-xyz')
 
         expect_lines = [
-            f'PODMAN build called with args: -t registry.example.com/path/my-container-image:latest {self.repodir}',
+            f'PODMAN build called with args: --target= -t registry.example.com/path/my-container-image:latest {self.repodir}',
             'PODMAN tag called with args: registry.example.com/path/my-container-image:latest registry.example.com/path/my-container-image:jobtag-xyz',
             'PODMAN push called with args: registry.example.com/path/my-container-image:jobtag-xyz',
             'PODMAN push called with args: registry.example.com/path/my-container-image:latest',
@@ -95,7 +114,7 @@ class BuildPodmanTestCase(unittest.TestCase):
 
         expect_lines = [
             'PODMAN pull called with args: public-registry.example.com/library/base:latest',
-            f'PODMAN build called with args: -t registry.example.com/path/my-container-image:latest {self.repodir}',
+            f'PODMAN build called with args: --target= -t registry.example.com/path/my-container-image:latest {self.repodir}',
             'PODMAN tag called with args: registry.example.com/path/my-container-image:latest registry.example.com/path/my-container-image:jobtag-xyz',
             'PODMAN push called with args: registry.example.com/path/my-container-image:jobtag-xyz',
             'PODMAN push called with args: registry.example.com/path/my-container-image:latest',
@@ -118,7 +137,7 @@ class BuildPodmanTestCase(unittest.TestCase):
             'podpourri-build', self.repodir, 'jobtag-xyz')
 
         expect_lines = [
-            f'PODMAN build called with args: -t registry.example.com/path/my-container-image:latest {self.repodir}',
+            f'PODMAN build called with args: --target= -t registry.example.com/path/my-container-image:latest {self.repodir}',
             'PODMAN tag called with args: registry.example.com/path/my-container-image:latest registry.example.com/path/my-container-image:jobtag-xyz',
             'PODMAN push called with args: registry.example.com/path/my-container-image:jobtag-xyz',
             'PODMAN push called with args: registry.example.com/path/my-container-image:latest',
